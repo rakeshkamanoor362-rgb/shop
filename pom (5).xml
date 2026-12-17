@@ -1,42 +1,20 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<project xmlns="http://maven.apache.org/POM/4.0.0"
-         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
 
-    <modelVersion>4.0.0</modelVersion>
+FROM maven:3.9.9-eclipse-temurin-17 AS build
 
-    <parent>
-        <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-starter-parent</artifactId>
-        <version>3.3.5</version>
-        <relativePath/>
-    </parent>
+WORKDIR /app
 
-    <groupId>com.example</groupId>
-    <artifactId>student-records</artifactId>
-    <version>1.0.0</version>
+COPY pom.xml .
 
-    <name>Student Records</name>
-    <description>Student Records Management System</description>
+COPY ShopApplication.java src/main/java/ShopApplication.java
 
-    <properties>
-        <java.version>21</java.version>
-    </properties>
+RUN mvn clean package -DskipTests
 
-    <dependencies>
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-web</artifactId>
-        </dependency>
-    </dependencies>
+FROM eclipse-temurin:17-jre
 
-    <build>
-        <plugins>
-            <plugin>
-                <groupId>org.springframework.boot</groupId>
-                <artifactId>spring-boot-maven-plugin</artifactId>
-            </plugin>
-        </plugins>
-    </build>
+WORKDIR /app
 
-</project>
+COPY --from=build /app/target/shop.jar app.jar
+
+EXPOSE 8080
+
+ENTRYPOINT ["java", "-jar", "app.jar"]
